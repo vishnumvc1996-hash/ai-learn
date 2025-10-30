@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pydantic AI Chatbot</title>
+</head>
+<body>
+  <h2>🤖 Pydantic AI Chatbot</h2>
+  <div id="chat-box" style="border:1px solid #ccc;height:300px;overflow-y:auto;padding:10px;">
+  </div>
+
+  <input id="user-input" type="text" placeholder="Type a message..." style="width:80%;" />
+  <button onclick="sendMessage()">Send</button>
+</body>
+
+<script>
+async function sendMessage() {
+    const input = document.getElementById("user-input");
+    const text = input.value.trim();
+    if (!text) return;
+    
+    addMessage("You: " + text);
+    input.value = "";
+  
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text })
+    });
+  
+    const data = await res.json();
+    console.log(data);
+    addMessage("AI: " + data.reply);
+  }
+  
+  function addMessage(msg) {
+    const box = document.getElementById("chat-box");
+    box.innerHTML += `<p>${msg}</p>`;
+    box.scrollTop = box.scrollHeight;
+  }
+</script>
+</html>
